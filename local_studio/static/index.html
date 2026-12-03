@@ -22,13 +22,14 @@ main{max-width:1180px;margin:0 auto;padding:34px 22px 70px}.top{display:flex;jus
  <div class="field"><label for="prompt">Descrierea videoclipului</label><textarea id="prompt" placeholder="Ex.: A cinematic shot of a red fox walking through a snowy pine forest at sunrise, realistic fur, gentle camera movement…"></textarea><div class="hint">Descrie subiectul, acțiunea, mișcarea camerei, lumina și stilul.</div></div>
  <div class="field"><label for="workflow">Workflow ComfyUI (format API JSON)</label><input id="workflow" type="file" accept=".json,application/json"><div class="hint">ComfyUI → Workflow → Export (API). Încarcă fișierul JSON exportat.</div></div>
  <div class="field"><label for="node">Nodul de prompt pozitiv</label><select id="node" disabled><option>Încarcă mai întâi workflow-ul</option></select></div>
+ <div class="field"><label for="resolutionPreset">Preset rezoluție</label><select id="resolutionPreset"><option value="832x480">480p · Landscape (832 × 480) — recomandat</option><option value="480x832">480p · Portret (480 × 832)</option><option value="640x640">640p · Pătrat (640 × 640)</option><option value="1024x576">576p · Landscape (1024 × 576)</option><option value="576x1024">576p · Portret (576 × 1024)</option><option value="1280x720">720p · Landscape (1280 × 720) — experimental</option><option value="custom">Personalizat</option></select><div class="hint">Presetul completează automat lățimea și înălțimea. Poți modifica manual valorile.</div></div>
  <div class="field-grid">
   <div class="field"><label for="width">Lățime</label><input id="width" type="number" min="256" max="1280" step="16" value="832"></div>
   <div class="field"><label for="height">Înălțime</label><input id="height" type="number" min="256" max="1280" step="16" value="480"></div>
   <div class="field"><label for="duration">Durată dorită (secunde)</label><input id="duration" type="number" min="0.5" max="5" step="0.1" value="2"></div>
   <div class="field"><label for="steps">Pași (steps)</label><input id="steps" type="number" min="1" max="50" step="1" value="20"></div>
  </div>
- <div id="durationInfo" class="hint">Durata se convertește automat în cadre Wan (multiplu 4 + 1), la FPS-ul workflow-ului. Limită inițială: 5 secunde pentru configurația de 12 GB VRAM.</div>
+ <div id="durationInfo" class="hint">Durata se convertește automat în cadre Wan (multiplu 4 + 1), la FPS-ul workflow-ului. Limită inițială: 5 secunde pentru configurația de 12 GB VRAM.</div><div class="hint">Notă: rezoluțiile mai mari consumă mult mai multă memorie și pot încetini sau opri generarea pe placa video cu 12 GB. Începe cu 832 × 480; 720p este experimental.</div>
  <div class="actions"><button id="generate" disabled>Generează videoclip</button><a class="button-link secondary" href="http://127.0.0.1:8188" target="_blank" rel="noreferrer">Deschide ComfyUI</a></div>
  <div id="message" class="notice">Pornește ComfyUI și încarcă workflow-ul API Wan 2.2.</div>
 </section>
@@ -135,6 +136,9 @@ async function poll(){
  }catch(e){$("progressDetail").textContent=e.message;activeJob=null;$("generate").disabled=false;return;}
  setTimeout(poll,3000);
 }
+$("resolutionPreset").addEventListener("change",()=>{const v=$("resolutionPreset").value;if(v==="custom")return;const [w,h]=v.split("x").map(Number);$("width").value=w;$("height").value=h;});
+$("width").addEventListener("input",()=>{$("resolutionPreset").value="custom";});
+$("height").addEventListener("input",()=>{$("resolutionPreset").value="custom";});
 function updateDurationInfo(){
  const seconds=Number($("duration").value);
  if(!Number.isFinite(seconds)||seconds<0.5||seconds>5){$("durationInfo").textContent="Alege o durată între 0,5 și 5 secunde.";return;}
