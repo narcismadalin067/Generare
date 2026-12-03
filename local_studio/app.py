@@ -71,6 +71,7 @@ async def generate(
     height: int = Form(0),
     duration_seconds: float = Form(...),
     steps: int = Form(0),
+    client_id: str = Form(...),
 ) -> dict[str, Any]:
     if not prompt.strip():
         raise HTTPException(400, "Scrie un prompt înainte de generare.")
@@ -111,7 +112,7 @@ async def generate(
             inputs["steps"] = steps
 
     try:
-        response = requests.post(f"{COMFY_URL}/prompt", json={"prompt": workflow}, timeout=30)
+        response = requests.post(f"{COMFY_URL}/prompt", json={"prompt": workflow, "client_id": client_id}, timeout=30)
         response.raise_for_status()
         data = response.json()
     except requests.RequestException as exc:
