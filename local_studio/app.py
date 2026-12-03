@@ -3,11 +3,11 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 import requests
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 ROOT = Path(__file__).resolve().parent
@@ -20,7 +20,7 @@ def comfy_get(path: str) -> requests.Response:
     try:
         return requests.get(f"{COMFY_URL}{path}", timeout=5)
     except requests.RequestException as exc:
-        raise HTTPException(503, f"ComfyUI is not reachable at {COMFY_URL}. Start ComfyUI first. Details: {exc}") from exc
+        raise HTTPException(503, f"ComfyUI nu este disponibil la {COMFY_URL}. Pornește ComfyUI. Detalii: {exc}") from exc
 
 
 @app.get("/")
@@ -35,12 +35,9 @@ def status() -> dict[str, Any]:
         response.raise_for_status()
         stats = response.json()
         devices = stats.get("devices", [])
-        gpu_names = [d.get("name", "NVIDIA GPU") for d in devices]
-        return {"connected": True, "url": COMFY_URL, "gpu": gpu_names, "system": stats.get("system", {})}
-    except HTTPException:
+        return {"connected": True, "url": COMFY_URL, "gpu": [d.get("name", "NVIDIA GPU") for d in devices], "system": stats.get("system", {})}
+    except (HTTPException, requests.RequestException, ValueError):
         return {"connected": False, "url": COMFY_URL, "gpu": [], "message": "ComfyUI nu este pornit sau nu răspunde."}
-    except (requests.RequestException, ValueError):
-        return {"connected": False, "url": COMFY_URL, "gpu": [], "message": "ComfyUI nu a returnat un răspuns valid."}
 
 
 @app.post("/api/inspect-workflow")
@@ -57,14 +54,23 @@ async def inspect_workflow(workflow_file: UploadFile = File(...)) -> dict[str, A
             continue
         inputs = node.get("inputs", {})
         if node.get("class_type") in {"CLIPTextEncode", "CLIPTextEncodeSDXL"} and isinstance(inputs, dict) and "text" in inputs:
-            text_nodes.append({"id": str(node_id), "type": node.get("class_type"), "text": str(inputs.get("text", ""))[:180]})
+            title = node.get("_meta", {}).get("title", "") if isinstance(node.get("_meta"), dict) else ""
+            text_nodes.append({"id": str(node_id), "type": node.get("class_type"), "title": title, "text": str(inputs.get("text", ""))[:180]})
     if not text_nodes:
         raise HTTPException(400, "Nu am găsit noduri CLIPTextEncode cu câmp text. Exportă workflow-ul în format API.")
     return {"nodes": text_nodes, "count": len(text_nodes)}
 
 
 @app.post("/api/generate")
-async def generate(workflow_file: UploadFile = File(...), prompt: str = Form(...), prompt_node_id: str = Form(...), width: int = Form(0), height: int = Form(0)) -> dict[str, Any]:
+async def generate(
+    workflow_file: UploadFile = File(...),
+    prompt: str = Form(...),
+    prompt_node_id: str = Form(...),
+    width: int = Form(0),
+    height: int = Form(0),
+    frames: int = Form(0),
+    steps: int = Form(0),
+) -> dict[str, Any]:
     if not prompt.strip():
         raise HTTPException(400, "Scrie un prompt înainte de generare.")
     try:
@@ -75,12 +81,21 @@ async def generate(workflow_file: UploadFile = File(...), prompt: str = Form(...
     if not isinstance(node, dict) or not isinstance(node.get("inputs"), dict) or "text" not in node["inputs"]:
         raise HTTPException(400, "Nodul de prompt selectat nu mai există în workflow.")
     node["inputs"]["text"] = prompt.strip()
-    if width and height:
-        for item in workflow.values():
-            if isinstance(item, dict) and item.get("class_type") in {"EmptyImage", "EmptyLatentImage"}:
-                inputs = item.get("inputs", {})
+
+    for item in workflow.values():
+        if not isinstance(item, dict) or not isinstance(item.get("inputs"), dict):
+            continue
+        inputs = item["inputs"]
+        node_type = item.get("class_type")
+        if width and height:
+            if node_type in {"EmptyImage", "EmptyLatentImage", "Wan22ImageToVideoLatent"}:
                 if "width" in inputs and "height" in inputs:
                     inputs["width"], inputs["height"] = width, height
+        if frames and node_type == "Wan22ImageToVideoLatent" and "length" in inputs:
+            inputs["length"] = frames
+        if steps and node_type in {"KSampler", "KSamplerAdvanced"} and "steps" in inputs:
+            inputs["steps"] = steps
+
     try:
         response = requests.post(f"{COMFY_URL}/prompt", json={"prompt": workflow}, timeout=30)
         response.raise_for_status()
@@ -116,3 +131,36 @@ def job_status(prompt_id: str) -> dict[str, Any]:
                 if item.get("filename"):
                     outputs.append({"filename": item["filename"], "subfolder": item.get("subfolder", ""), "type": item.get("type", "output")})
     return {"done": True, "status": "Finalizat", "outputs": outputs, "prompt_id": prompt_id}
+
+
+@app.get("/api/view")
+def view_output(filename: str, subfolder: str = "", file_type: str = "output") -> StreamingResponse:
+    # Only allow a filename, not a path, to prevent path traversal through this proxy.
+    if not filename or Path(filename).name != filename or any(part in filename for part in ("/", "\\", "..")):
+        raise HTTPException(400, "Nume de fișier invalid.")
+    if subfolder and (Path(subfolder).is_absolute() or ".." in Path(subfolder).parts or "\\" in subfolder):
+        raise HTTPException(400, "Subfolder invalid.")
+    if file_type not in {"output", "temp", "input"}:
+        raise HTTPException(400, "Tip de fișier invalid.")
+    try:
+        upstream = requests.get(
+            f"{COMFY_URL}/view",
+            params={"filename": filename, "subfolder": subfolder, "type": file_type},
+            stream=True,
+            timeout=(5, 60),
+        )
+    except requests.RequestException as exc:
+        raise HTTPException(503, f"Nu pot accesa fișierul din ComfyUI: {exc}") from exc
+    if upstream.status_code != 200:
+        upstream.close()
+        raise HTTPException(upstream.status_code, "ComfyUI nu a găsit fișierul video.")
+    media_type = upstream.headers.get("Content-Type", "application/octet-stream")
+    safe_name = filename.replace('"', "")
+    def stream() -> Iterator[bytes]:
+        try:
+            for chunk in upstream.iter_content(chunk_size=1024 * 1024):
+                if chunk:
+                    yield chunk
+        finally:
+            upstream.close()
+    return StreamingResponse(stream(), media_type=media_type, headers={"Content-Disposition": f'inline; filename="{safe_name}"'})
