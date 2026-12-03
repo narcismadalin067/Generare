@@ -7,7 +7,7 @@
 :root{color-scheme:dark;--bg:#090b11;--panel:#141a26;--panel2:#0e1420;--line:#293449;--muted:#9ba9bd;--text:#f2f5fb;--accent:#a18cff;--accent2:#c0b3ff;--good:#58d6a0;--bad:#ff8089}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#2a2448 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif}
 main{max-width:1180px;margin:0 auto;padding:34px 22px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:26px}.brand{font-size:12px;letter-spacing:.18em;color:var(--accent2);font-weight:850}.title{font-size:clamp(32px,5vw,48px);font-weight:780;letter-spacing:-.045em;margin:7px 0}.sub{color:var(--muted);max-width:690px}.status{border:1px solid var(--line);border-radius:999px;padding:8px 13px;color:var(--muted);font-size:13px;white-space:nowrap}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:8px}.dot.ok{background:var(--good)}
-.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:18px}.panel{background:color-mix(in srgb,var(--panel) 95%,transparent);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 60px #0003;min-width:0}.panel h2{font-size:17px;margin:0 0 16px}.field{margin:15px 0}.field label{display:block;color:#c5cfdd;font-size:13px;margin-bottom:7px}textarea,select,input[type=file],input[type=number]{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:12px;font:inherit}textarea{min-height:150px;resize:vertical}button,.button-link{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:11px;background:var(--accent);color:#100e1a;padding:11px 17px;font-weight:780;font-size:14px;cursor:pointer;text-decoration:none}button.secondary,.button-link.secondary{background:#252d40;color:var(--text);border:1px solid #39445b}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1;min-width:0}.hint{font-size:12px;color:var(--muted);margin-top:6px}.notice{padding:12px;border-radius:10px;background:#211e35;color:#d0c8ff;font-size:13px;margin-top:14px}.result{min-height:56px;border:1px dashed #354156;border-radius:12px;padding:13px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.log{white-space:pre-wrap;overflow-wrap:anywhere}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field-grid .field{margin:8px 0}.field-grid input{padding:10px}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}.muted{color:var(--muted)}.video-card{border:1px solid var(--line);background:#0b1019;border-radius:13px;padding:10px;margin-top:12px}.video-card video,.video-card img{display:block;width:100%;max-height:380px;object-fit:contain;background:#05070b;border-radius:9px}.video-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.video-meta a{color:var(--accent2);font-weight:700;text-decoration:none}.history-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.history-item:last-child{border-bottom:0}.history-item a{color:var(--accent2);text-decoration:none}.history-empty{color:var(--muted);font-size:13px}.footer{color:#778397;font-size:12px;margin-top:20px}.small{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:18px}.panel{background:color-mix(in srgb,var(--panel) 95%,transparent);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 60px #0003;min-width:0}.panel h2{font-size:17px;margin:0 0 16px}.field{margin:15px 0}.field label{display:block;color:#c5cfdd;font-size:13px;margin-bottom:7px}textarea,select,input[type=file],input[type=number]{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:12px;font:inherit}textarea{min-height:150px;resize:vertical}button,.button-link{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:11px;background:var(--accent);color:#100e1a;padding:11px 17px;font-weight:780;font-size:14px;cursor:pointer;text-decoration:none}button.secondary,.button-link.secondary{background:#252d40;color:var(--text);border:1px solid #39445b}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1;min-width:0}.hint{font-size:12px;color:var(--muted);margin-top:6px}.notice{padding:12px;border-radius:10px;background:#211e35;color:#d0c8ff;font-size:13px;margin-top:14px}.result{min-height:56px;border:1px dashed #354156;border-radius:12px;padding:13px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.log{white-space:pre-wrap;overflow-wrap:anywhere}.progress-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:9px;color:var(--text);font-weight:750}.progress-track{height:12px;border-radius:999px;background:#252d40;overflow:hidden}.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#8b78ed,#b7a7ff);border-radius:999px;transition:width .25s ease}.progress-detail{font-size:12px;color:var(--muted);margin-top:8px}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field-grid .field{margin:8px 0}.field-grid input{padding:10px}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}.muted{color:var(--muted)}.video-card{border:1px solid var(--line);background:#0b1019;border-radius:13px;padding:10px;margin-top:12px}.video-card video,.video-card img{display:block;width:100%;max-height:380px;object-fit:contain;background:#05070b;border-radius:9px}.video-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.video-meta a{color:var(--accent2);font-weight:700;text-decoration:none}.history-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.history-item:last-child{border-bottom:0}.history-item a{color:var(--accent2);text-decoration:none}.history-empty{color:var(--muted);font-size:13px}.footer{color:#778397;font-size:12px;margin-top:20px}.small{font-size:12px;color:var(--muted)}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}@media(max-width:480px){main{padding:22px 13px 50px}.panel{padding:16px}.field-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -35,7 +35,7 @@ main{max-width:1180px;margin:0 auto;padding:34px 22px 70px}.top{display:flex;jus
 <aside class="panel">
  <h2>02 / Stare și rezultate</h2>
  <div id="gpu" class="result">Aștept conexiunea cu ComfyUI pe http://127.0.0.1:8188…</div>
- <div class="field"><label>Progres generare</label><div id="progress" class="result log">Nicio generare pornită.</div></div>
+ <div class="field"><label>Progres generare</label><div class="result"><div class="progress-head"><span id="progressStatus">În așteptare</span><span id="progressPercent">0%</span></div><div class="progress-track"><div id="progressBar" class="progress-fill"></div></div><div id="progressDetail" class="progress-detail">Progresul va apărea când începe generarea.</div></div></div>
  <div class="field"><label>Videoclip generat</label><div id="outputs" class="result"><span class="muted">Videoclipul va apărea aici după generare.</span></div></div>
  <div class="field"><label>Istoric în această sesiune</label><div id="history" class="result"><div class="history-empty">Nu există încă rezultate în această sesiune.</div></div></div>
  <div class="notice">Fișierele rămân salvate în folderul output din ComfyUI. Previzualizarea este transmisă local, prin ComfyUI.</div>
@@ -49,7 +49,7 @@ main{max-width:1180px;margin:0 auto;padding:34px 22px 70px}.top{display:flex;jus
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let selectedWorkflow=null,activeJob=null,sessionHistory=[];
+let selectedWorkflow=null,activeJob=null,sessionHistory=[],comfySocket=null;
 function outputUrl(item){const q=new URLSearchParams({filename:item.filename,subfolder:item.subfolder||"",file_type:item.type||"output"});return "/api/view?"+q.toString();}
 function safeText(tag,text,className){const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;return el;}
 function renderOutputs(items){
@@ -93,18 +93,46 @@ $("generate").addEventListener("click",async()=>{
  if(!selectedWorkflow)return;
  const vals={width:Number($("width").value),height:Number($("height").value),duration_seconds:Number($("duration").value),steps:Number($("steps").value)};
  if(!vals.width||!vals.height||!vals.duration_seconds||!vals.steps||vals.duration_seconds<0.5||vals.duration_seconds>5){$("message").textContent="Completează valorile corect. Durata acceptată este între 0,5 și 5 secunde.";return;}
- const fd=new FormData();fd.append("workflow_file",selectedWorkflow);fd.append("prompt",$("prompt").value);fd.append("prompt_node_id",$("node").value);
+ const clientId=(crypto.randomUUID?crypto.randomUUID():("wan-"+Date.now()+"-"+Math.random().toString(16).slice(2)));
+ const fd=new FormData();fd.append("workflow_file",selectedWorkflow);fd.append("prompt",$("prompt").value);fd.append("prompt_node_id",$("node").value);fd.append("client_id",clientId);
  Object.entries(vals).forEach(([k,v])=>fd.append(k,v));
- $("generate").disabled=true;$("message").textContent="Trimit workflow-ul către ComfyUI…";$("progress").textContent="Generare trimisă…";$("outputs").replaceChildren(safeText("span","Se generează videoclipul…","muted"));
- try{const r=await fetch("/api/generate",{method:"POST",body:fd});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Eroare la generare");activeJob=d.prompt_id;$("message").textContent=d.message+" Durată: "+d.actual_duration_seconds+" s ("+d.frames+" cadre la "+d.fps+" FPS). ID: "+activeJob;poll();}
- catch(err){$("message").textContent=err.message;$("generate").disabled=false;}
+ $("generate").disabled=true;$("message").textContent="Trimit workflow-ul către ComfyUI…";setProgress(0,"Se trimite","Se inițializează conexiunea pentru progres.");$("outputs").replaceChildren(safeText("span","Se generează videoclipul…","muted"));
+ try{
+  connectProgress(clientId);
+  const r=await fetch("/api/generate",{method:"POST",body:fd});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Eroare la generare");activeJob=d.prompt_id;
+  $("message").textContent=d.message+" Durată: "+d.actual_duration_seconds+" s ("+d.frames+" cadre la "+d.fps+" FPS). ID: "+activeJob;setProgress(0,"În coadă","Aștept ca ComfyUI să înceapă execuția.");poll();
+ }catch(err){$("message").textContent=err.message;$("generate").disabled=false;setProgress(0,"Eroare",err.message);if(comfySocket)comfySocket.close();}
 });
+function setProgress(percent,status,detail){
+ const p=Math.max(0,Math.min(100,Math.round(percent)));
+ $("progressBar").style.width=p+"%";$("progressPercent").textContent=p+"%";$("progressStatus").textContent=status;$("progressDetail").textContent=detail||"";
+}
+function connectProgress(clientId){
+ if(comfySocket)comfySocket.close();
+ const wsUrl="ws://127.0.0.1:8188/ws?clientId="+encodeURIComponent(clientId);
+ comfySocket=new WebSocket(wsUrl);
+ comfySocket.onopen=()=>setProgress(0,"Conectat","Conexiune live cu ComfyUI stabilită.");
+ comfySocket.onerror=()=>{$("progressDetail").textContent="Fluxul live nu este disponibil; verific în continuare starea generării.";};
+ comfySocket.onmessage=(event)=>{
+  if(typeof event.data!=="string")return;
+  try{
+   const msg=JSON.parse(event.data),data=msg.data||{};
+   if(msg.type==="progress"&&Number(data.max)>0){
+    const pct=100*Number(data.value)/Number(data.max);
+    setProgress(pct,"Se generează","Pas sampler: "+data.value+" din "+data.max+". Procentul reflectă pasul curent raportat de ComfyUI.");
+   }else if(msg.type==="executing"&&data.node){
+    $("progressStatus").textContent="Se execută workflow-ul";$("progressDetail").textContent="Nod activ: "+data.node;
+   }else if(msg.type==="execution_error"){
+    setProgress(0,"Eroare de execuție",data.exception_message||"ComfyUI a raportat o eroare.");
+   }
+  }catch(e){}
+ };
+}
 async function poll(){
  if(!activeJob)return;
  try{const r=await fetch("/api/job/"+activeJob);const d=await r.json();if(!r.ok)throw new Error(d.detail||"Eroare");
- $("progress").textContent=d.done?"Generare finalizată.":"Generare în curs…";
- if(d.done){renderOutputs(d.outputs||[]);(d.outputs||[]).forEach(item=>{sessionHistory.unshift({prompt:$("prompt").value||"Generare Wan 2.2",filename:item.filename,url:outputUrl(item)});});sessionHistory=sessionHistory.slice(0,10);renderHistory();$("message").textContent="Generare finalizată. Videoclipul este disponibil mai sus.";activeJob=null;$("generate").disabled=false;return;}
- }catch(e){$("progress").textContent=e.message;activeJob=null;$("generate").disabled=false;return;}
+ if(d.done){setProgress(100,"Finalizat","Generarea s-a încheiat.");renderOutputs(d.outputs||[]);(d.outputs||[]).forEach(item=>{sessionHistory.unshift({prompt:$("prompt").value||"Generare Wan 2.2",filename:item.filename,url:outputUrl(item)});});sessionHistory=sessionHistory.slice(0,10);renderHistory();$("message").textContent="Generare finalizată. Videoclipul este disponibil mai sus.";activeJob=null;$("generate").disabled=false;if(comfySocket){comfySocket.close();comfySocket=null;}return;}
+ }catch(e){$("progressDetail").textContent=e.message;activeJob=null;$("generate").disabled=false;return;}
  setTimeout(poll,3000);
 }
 function updateDurationInfo(){
