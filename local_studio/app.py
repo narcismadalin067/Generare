@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 from pathlib import Path
 from typing import Any, Iterator
@@ -68,7 +69,7 @@ async def generate(
     prompt_node_id: str = Form(...),
     width: int = Form(0),
     height: int = Form(0),
-    frames: int = Form(0),
+    duration_seconds: float = Form(...),
     steps: int = Form(0),
 ) -> dict[str, Any]:
     if not prompt.strip():
@@ -80,7 +81,20 @@ async def generate(
     node = workflow.get(prompt_node_id)
     if not isinstance(node, dict) or not isinstance(node.get("inputs"), dict) or "text" not in node["inputs"]:
         raise HTTPException(400, "Nodul de prompt selectat nu mai există în workflow.")
+    if not 0.5 <= duration_seconds <= 5.0:
+        raise HTTPException(400, "Durata trebuie să fie între 0,5 și 5 secunde pentru presetul de 12 GB VRAM.")
     node["inputs"]["text"] = prompt.strip()
+
+    fps = 24.0
+    for item in workflow.values():
+        if isinstance(item, dict) and item.get("class_type") == "CreateVideo":
+            candidate = item.get("inputs", {}).get("fps")
+            if isinstance(candidate, (int, float)) and candidate > 0:
+                fps = float(candidate)
+                break
+    target_frames = math.ceil(duration_seconds * fps)
+    # Wan TI2V latent length is expected in 4n+1 frame increments.
+    frames = max(9, 4 * math.ceil((target_frames - 1) / 4) + 1)
 
     for item in workflow.values():
         if not isinstance(item, dict) or not isinstance(item.get("inputs"), dict):
@@ -107,7 +121,14 @@ async def generate(
     prompt_id = data.get("prompt_id")
     if not prompt_id:
         raise HTTPException(502, f"ComfyUI nu a acceptat workflow-ul: {data}")
-    return {"prompt_id": prompt_id, "message": "Generarea a fost trimisă către ComfyUI."}
+    return {
+        "prompt_id": prompt_id,
+        "message": "Generarea a fost trimisă către ComfyUI.",
+        "requested_duration_seconds": duration_seconds,
+        "frames": frames,
+        "fps": fps,
+        "actual_duration_seconds": round(frames / fps, 3),
+    }
 
 
 @app.get("/api/job/{prompt_id}")
