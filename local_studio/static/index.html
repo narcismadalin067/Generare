@@ -25,10 +25,10 @@ main{max-width:1180px;margin:0 auto;padding:34px 22px 70px}.top{display:flex;jus
  <div class="field-grid">
   <div class="field"><label for="width">Lățime</label><input id="width" type="number" min="256" max="1280" step="16" value="832"></div>
   <div class="field"><label for="height">Înălțime</label><input id="height" type="number" min="256" max="1280" step="16" value="480"></div>
-  <div class="field"><label for="frames">Cadre (frames)</label><input id="frames" type="number" min="9" max="121" step="4" value="33"></div>
+  <div class="field"><label for="duration">Durată dorită (secunde)</label><input id="duration" type="number" min="0.5" max="5" step="0.1" value="2"></div>
   <div class="field"><label for="steps">Pași (steps)</label><input id="steps" type="number" min="1" max="50" step="1" value="20"></div>
  </div>
- <div class="hint">Setările se aplică nodurilor Wan22ImageToVideoLatent și KSampler, dacă există în workflow. Rezoluțiile și duratele mai mari consumă mai multă memorie și timp.</div>
+ <div id="durationInfo" class="hint">Durata se convertește automat în cadre Wan (multiplu 4 + 1), la FPS-ul workflow-ului. Limită inițială: 5 secunde pentru configurația de 12 GB VRAM.</div>
  <div class="actions"><button id="generate" disabled>Generează videoclip</button><a class="button-link secondary" href="http://127.0.0.1:8188" target="_blank" rel="noreferrer">Deschide ComfyUI</a></div>
  <div id="message" class="notice">Pornește ComfyUI și încarcă workflow-ul API Wan 2.2.</div>
 </section>
@@ -91,12 +91,12 @@ $("workflow").addEventListener("change",async e=>{
 });
 $("generate").addEventListener("click",async()=>{
  if(!selectedWorkflow)return;
- const vals={width:Number($("width").value),height:Number($("height").value),frames:Number($("frames").value),steps:Number($("steps").value)};
- if(!vals.width||!vals.height||!vals.frames||!vals.steps){$("message").textContent="Completează rezoluția, numărul de cadre și pașii.";return;}
+ const vals={width:Number($("width").value),height:Number($("height").value),duration_seconds:Number($("duration").value),steps:Number($("steps").value)};
+ if(!vals.width||!vals.height||!vals.duration_seconds||!vals.steps||vals.duration_seconds<0.5||vals.duration_seconds>5){$("message").textContent="Completează valorile corect. Durata acceptată este între 0,5 și 5 secunde.";return;}
  const fd=new FormData();fd.append("workflow_file",selectedWorkflow);fd.append("prompt",$("prompt").value);fd.append("prompt_node_id",$("node").value);
  Object.entries(vals).forEach(([k,v])=>fd.append(k,v));
  $("generate").disabled=true;$("message").textContent="Trimit workflow-ul către ComfyUI…";$("progress").textContent="Generare trimisă…";$("outputs").replaceChildren(safeText("span","Se generează videoclipul…","muted"));
- try{const r=await fetch("/api/generate",{method:"POST",body:fd});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Eroare la generare");activeJob=d.prompt_id;$("message").textContent=d.message+" ID: "+activeJob;poll();}
+ try{const r=await fetch("/api/generate",{method:"POST",body:fd});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Eroare la generare");activeJob=d.prompt_id;$("message").textContent=d.message+" Durată: "+d.actual_duration_seconds+" s ("+d.frames+" cadre la "+d.fps+" FPS). ID: "+activeJob;poll();}
  catch(err){$("message").textContent=err.message;$("generate").disabled=false;}
 });
 async function poll(){
@@ -107,6 +107,13 @@ async function poll(){
  }catch(e){$("progress").textContent=e.message;activeJob=null;$("generate").disabled=false;return;}
  setTimeout(poll,3000);
 }
+function updateDurationInfo(){
+ const seconds=Number($("duration").value);
+ if(!Number.isFinite(seconds)||seconds<0.5||seconds>5){$("durationInfo").textContent="Alege o durată între 0,5 și 5 secunde.";return;}
+ const fps=24;const target=Math.ceil(seconds*fps);const frames=Math.max(9,4*Math.ceil((target-1)/4)+1);
+ $("durationInfo").textContent="Estimare la 24 FPS: "+frames+" cadre Wan ≈ "+(frames/fps).toFixed(2)+" secunde. Workflow-ul poate folosi alt FPS; serverul verifică valoarea exactă.";
+}
+$("duration").addEventListener("input",updateDurationInfo);updateDurationInfo();
 check();setInterval(check,10000);
 </script>
 </body></html>
