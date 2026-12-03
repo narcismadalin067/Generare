@@ -1,26 +1,112 @@
 <!doctype html>
-<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wan Local Studio</title>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wan Local Studio</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0d12;--panel:#141923;--line:#283244;--muted:#9ba8ba;--text:#f2f5fa;--accent:#9b8cff;--good:#58d6a0;--bad:#ff7f86}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#24203c 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:36px 22px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:28px}.brand{font-size:13px;letter-spacing:.16em;color:var(--accent);font-weight:800}.title{font-size:clamp(30px,5vw,48px);font-weight:750;letter-spacing:-.04em;margin:8px 0}.sub{color:var(--muted);max-width:650px}.status{border:1px solid var(--line);border-radius:999px;padding:8px 13px;color:var(--muted);font-size:13px;white-space:nowrap}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:8px}.dot.ok{background:var(--good)}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.panel{background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 60px #0003}.panel h2{font-size:17px;margin:0 0 16px}.field{margin:15px 0}.field label{display:block;color:#c5cfdd;font-size:13px;margin-bottom:7px}textarea,select,input[type=file],input[type=number]{width:100%;border:1px solid var(--line);border-radius:10px;background:#0d121b;color:var(--text);padding:12px;font:inherit}textarea{min-height:170px;resize:vertical}button{border:0;border-radius:11px;background:var(--accent);color:#100e1a;padding:12px 18px;font-weight:750;font-size:14px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.hint{font-size:12px;color:var(--muted)}.notice{padding:12px;border-radius:10px;background:#201e31;color:#c9c2ff;font-size:13px;margin-top:14px}.result{min-height:80px;border:1px dashed #354156;border-radius:12px;padding:15px;color:var(--muted);font-size:13px}.log{white-space:pre-wrap;overflow-wrap:anywhere}.steps{padding-left:18px;color:var(--muted);font-size:13px}.steps li{margin:9px 0}.footer{color:#778397;font-size:12px;margin-top:20px}@media(max-width:760px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
-</style></head><body><main>
-<div class="top"><div><div class="brand">WAN LOCAL STUDIO</div><div class="title">Create locally.</div><div class="sub">Interfață locală pentru Wan2.2 TI2V-5B. Prompturile și workflow-urile sunt trimise către ComfyUI care rulează pe calculatorul tău.</div></div><div class="status"><span id="dot" class="dot"></span><span id="connection">Verific conexiunea…</span></div></div>
-<div class="grid"><section class="panel"><h2>01 / Creează videoclipul</h2>
-<div class="field"><label for="prompt">Descrierea videoclipului</label><textarea id="prompt" placeholder="Ex.: A cinematic shot of a red fox walking through a snowy pine forest at sunrise, realistic fur, gentle camera movement…"></textarea><div class="hint">Descrie subiectul, acțiunea, camera, lumina și stilul.</div></div>
-<div class="field"><label for="workflow">Workflow ComfyUI (format API JSON)</label><input id="workflow" type="file" accept=".json,application/json"><div class="hint">În ComfyUI: Workflow → Export (API). Încarcă fișierul JSON exportat.</div></div>
-<div class="field"><label for="node">Nodul care conține promptul pozitiv</label><select id="node" disabled><option>Încarcă mai întâi workflow-ul</option></select></div>
-<div class="field"><label>Rezoluție (opțional, dacă workflow-ul are EmptyImage/EmptyLatentImage)</label><div class="row"><input id="width" type="number" min="256" max="1280" step="16" value="640" aria-label="Lățime"><input id="height" type="number" min="256" max="1280" step="16" value="640" aria-label="Înălțime"></div></div>
-<button id="generate" disabled>Generează videoclip</button><div id="message" class="notice">Pornește ComfyUI și încarcă un workflow Wan2.2 TI2V-5B exportat în format API.</div>
-</section><aside class="panel"><h2>02 / Stare și rezultate</h2><div id="gpu" class="result">Aștept conexiunea cu ComfyUI pe http://127.0.0.1:8188…</div>
-<div class="field"><label>Progres generare</label><div id="progress" class="result log">Nicio generare pornită.</div></div><div class="field"><label>Fișiere rezultate</label><div id="outputs" class="result">Videoclipurile apar în folderul output din ComfyUI.</div></div>
-<div class="notice">Aplicația nu descarcă automat modelul și nu include un workflow preconfigurat. Folosește workflow-ul Wan2.2 TI2V-5B din ComfyUI Templates, apoi exportă-l în format API.</div></aside></div>
-<section class="panel" style="margin-top:18px"><h2>03 / Prima configurare</h2><ol class="steps"><li>Instalează și pornește ComfyUI pentru Windows.</li><li>Instalează modelul TI2V-5B, encoderul UMT5 și VAE în folderele ComfyUI corespunzătoare.</li><li>În ComfyUI, încarcă template-ul Wan2.2 5B Text-to-Video și verifică dacă rulează.</li><li>Exportă workflow-ul în format API și încarcă JSON-ul aici.</li><li>Selectează nodul de prompt pozitiv și apasă Generează.</li></ol><div class="footer">Rulează local pe 127.0.0.1. Nu expune serverul pe internet. Compatibilitatea și viteza depind de VRAM, RAM și workflow.</div></section>
-</main><script>
-const $=id=>document.getElementById(id);let selectedWorkflow=null,activeJob=null;
-async function check(){try{const r=await fetch('/api/status');const d=await r.json();$('dot').className='dot '+(d.connected?'ok':'');$('connection').textContent=d.connected?'ComfyUI conectat':'ComfyUI deconectat';$('gpu').textContent=d.connected?'Conectat la '+d.url+'\nGPU: '+(d.gpu.join(', ')||'detectat de ComfyUI'):'Pornește ComfyUI pe '+d.url+'.';}catch(e){$('connection').textContent='Studio offline';$('gpu').textContent='Nu pot contacta aplicația locală.';}}
-$('workflow').addEventListener('change',async e=>{selectedWorkflow=e.target.files[0]||null;$('node').innerHTML='<option>Analizez workflow-ul…</option>';$('node').disabled=true;$('generate').disabled=true;if(!selectedWorkflow)return;const fd=new FormData();fd.append('workflow_file',selectedWorkflow);try{const r=await fetch('/api/inspect-workflow',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw new Error(d.detail||'Workflow invalid');$('node').innerHTML='';d.nodes.forEach(n=>{const o=document.createElement('option');o.value=n.id;o.textContent='Nod '+n.id+' — '+(n.text||'(gol)').replace(/\s+/g,' ').slice(0,90);$('node').append(o)});$('node').disabled=false;$('generate').disabled=false;$('message').textContent='Workflow analizat. Alege nodul care conține promptul pozitiv.';}catch(err){$('node').innerHTML='<option>Workflow invalid</option>';$('message').textContent=err.message;}});
-$('generate').addEventListener('click',async()=>{if(!selectedWorkflow)return;const fd=new FormData();fd.append('workflow_file',selectedWorkflow);fd.append('prompt',$('prompt').value);fd.append('prompt_node_id',$('node').value);fd.append('width',$('width').value);fd.append('height',$('height').value);$('generate').disabled=true;$('message').textContent='Trimit workflow-ul către ComfyUI…';$('progress').textContent='Generare trimisă…';try{const r=await fetch('/api/generate',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw new Error(d.detail||'Eroare la generare');activeJob=d.prompt_id;$('message').textContent=d.message+' ID: '+activeJob;poll();}catch(err){$('message').textContent=err.message;$('generate').disabled=false;}});
-async function poll(){if(!activeJob)return;try{const r=await fetch('/api/job/'+activeJob);const d=await r.json();if(!r.ok)throw new Error(d.detail||'Eroare');$('progress').textContent=d.done?'Generare finalizată.':'Generare în curs…';if(d.done){$('outputs').textContent=d.outputs.length?d.outputs.map(x=>x.filename).join('\n'):'ComfyUI a terminat. Verifică folderul output.';activeJob=null;$('generate').disabled=false;return;}}catch(e){$('progress').textContent=e.message;activeJob=null;$('generate').disabled=false;return;}setTimeout(poll,3000);}
+:root{color-scheme:dark;--bg:#090b11;--panel:#141a26;--panel2:#0e1420;--line:#293449;--muted:#9ba9bd;--text:#f2f5fb;--accent:#a18cff;--accent2:#c0b3ff;--good:#58d6a0;--bad:#ff8089}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#2a2448 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:34px 22px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:26px}.brand{font-size:12px;letter-spacing:.18em;color:var(--accent2);font-weight:850}.title{font-size:clamp(32px,5vw,48px);font-weight:780;letter-spacing:-.045em;margin:7px 0}.sub{color:var(--muted);max-width:690px}.status{border:1px solid var(--line);border-radius:999px;padding:8px 13px;color:var(--muted);font-size:13px;white-space:nowrap}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:8px}.dot.ok{background:var(--good)}
+.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:18px}.panel{background:color-mix(in srgb,var(--panel) 95%,transparent);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 60px #0003;min-width:0}.panel h2{font-size:17px;margin:0 0 16px}.field{margin:15px 0}.field label{display:block;color:#c5cfdd;font-size:13px;margin-bottom:7px}textarea,select,input[type=file],input[type=number]{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:12px;font:inherit}textarea{min-height:150px;resize:vertical}button,.button-link{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:11px;background:var(--accent);color:#100e1a;padding:11px 17px;font-weight:780;font-size:14px;cursor:pointer;text-decoration:none}button.secondary,.button-link.secondary{background:#252d40;color:var(--text);border:1px solid #39445b}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1;min-width:0}.hint{font-size:12px;color:var(--muted);margin-top:6px}.notice{padding:12px;border-radius:10px;background:#211e35;color:#d0c8ff;font-size:13px;margin-top:14px}.result{min-height:56px;border:1px dashed #354156;border-radius:12px;padding:13px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.log{white-space:pre-wrap;overflow-wrap:anywhere}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field-grid .field{margin:8px 0}.field-grid input{padding:10px}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}.muted{color:var(--muted)}.video-card{border:1px solid var(--line);background:#0b1019;border-radius:13px;padding:10px;margin-top:12px}.video-card video,.video-card img{display:block;width:100%;max-height:380px;object-fit:contain;background:#05070b;border-radius:9px}.video-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.video-meta a{color:var(--accent2);font-weight:700;text-decoration:none}.history-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.history-item:last-child{border-bottom:0}.history-item a{color:var(--accent2);text-decoration:none}.history-empty{color:var(--muted);font-size:13px}.footer{color:#778397;font-size:12px;margin-top:20px}.small{font-size:12px;color:var(--muted)}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}@media(max-width:480px){main{padding:22px 13px 50px}.panel{padding:16px}.field-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header class="top">
+ <div><div class="brand">WAN LOCAL STUDIO</div><div class="title">Create locally.</div><div class="sub">Generează videoclipuri cu Wan 2.2 TI2V-5B pe calculatorul tău. Interfața trimite comenzile către ComfyUI local.</div></div>
+ <div class="status"><span id="dot" class="dot"></span><span id="connection">Verific conexiunea…</span></div>
+</header>
+<div class="grid">
+<section class="panel">
+ <h2>01 / Creează videoclipul</h2>
+ <div class="field"><label for="prompt">Descrierea videoclipului</label><textarea id="prompt" placeholder="Ex.: A cinematic shot of a red fox walking through a snowy pine forest at sunrise, realistic fur, gentle camera movement…"></textarea><div class="hint">Descrie subiectul, acțiunea, mișcarea camerei, lumina și stilul.</div></div>
+ <div class="field"><label for="workflow">Workflow ComfyUI (format API JSON)</label><input id="workflow" type="file" accept=".json,application/json"><div class="hint">ComfyUI → Workflow → Export (API). Încarcă fișierul JSON exportat.</div></div>
+ <div class="field"><label for="node">Nodul de prompt pozitiv</label><select id="node" disabled><option>Încarcă mai întâi workflow-ul</option></select></div>
+ <div class="field-grid">
+  <div class="field"><label for="width">Lățime</label><input id="width" type="number" min="256" max="1280" step="16" value="832"></div>
+  <div class="field"><label for="height">Înălțime</label><input id="height" type="number" min="256" max="1280" step="16" value="480"></div>
+  <div class="field"><label for="frames">Cadre (frames)</label><input id="frames" type="number" min="9" max="121" step="4" value="33"></div>
+  <div class="field"><label for="steps">Pași (steps)</label><input id="steps" type="number" min="1" max="50" step="1" value="20"></div>
+ </div>
+ <div class="hint">Setările se aplică nodurilor Wan22ImageToVideoLatent și KSampler, dacă există în workflow. Rezoluțiile și duratele mai mari consumă mai multă memorie și timp.</div>
+ <div class="actions"><button id="generate" disabled>Generează videoclip</button><a class="button-link secondary" href="http://127.0.0.1:8188" target="_blank" rel="noreferrer">Deschide ComfyUI</a></div>
+ <div id="message" class="notice">Pornește ComfyUI și încarcă workflow-ul API Wan 2.2.</div>
+</section>
+<aside class="panel">
+ <h2>02 / Stare și rezultate</h2>
+ <div id="gpu" class="result">Aștept conexiunea cu ComfyUI pe http://127.0.0.1:8188…</div>
+ <div class="field"><label>Progres generare</label><div id="progress" class="result log">Nicio generare pornită.</div></div>
+ <div class="field"><label>Videoclip generat</label><div id="outputs" class="result"><span class="muted">Videoclipul va apărea aici după generare.</span></div></div>
+ <div class="field"><label>Istoric în această sesiune</label><div id="history" class="result"><div class="history-empty">Nu există încă rezultate în această sesiune.</div></div></div>
+ <div class="notice">Fișierele rămân salvate în folderul output din ComfyUI. Previzualizarea este transmisă local, prin ComfyUI.</div>
+</aside>
+</div>
+<section class="panel" style="margin-top:18px">
+ <h2>03 / Cum funcționează</h2>
+ <div class="small">ComfyUI trebuie să rămână pornit în fundal. Studio trimite promptul și setările către workflow-ul API pe care l-ai încărcat. Modelul nu este descărcat din nou.</div>
+ <div class="footer">Aplicația este destinată utilizării locale pe 127.0.0.1. Nu expune serverul pe internet.</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let selectedWorkflow=null,activeJob=null,sessionHistory=[];
+function outputUrl(item){const q=new URLSearchParams({filename:item.filename,subfolder:item.subfolder||"",file_type:item.type||"output"});return "/api/view?"+q.toString();}
+function safeText(tag,text,className){const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;return el;}
+function renderOutputs(items){
+ const root=$("outputs");root.replaceChildren();
+ const media=items.filter(x=>/\.(mp4|webm|mov|m4v|gif|png|jpe?g|webp)$/i.test(x.filename));
+ if(!media.length){root.append(safeText("span","ComfyUI a terminat, dar nu a returnat un fișier video vizualizabil. Verifică folderul output.","muted"));return;}
+ media.forEach(item=>{
+  const card=document.createElement("div");card.className="video-card";
+  const url=outputUrl(item);
+  if(/\.(gif|png|jpe?g|webp)$/i.test(item.filename)){const img=document.createElement("img");img.src=url;img.alt=item.filename;card.append(img);}
+  else{const video=document.createElement("video");video.controls=true;video.preload="metadata";video.playsInline=true;video.src=url;card.append(video);}
+  const meta=document.createElement("div");meta.className="video-meta";
+  meta.append(safeText("span",item.filename));
+  const link=document.createElement("a");link.href=url;link.download=item.filename;link.textContent="Descarcă";meta.append(link);
+  card.append(meta);root.append(card);
+ });
+}
+function renderHistory(){
+ const root=$("history");root.replaceChildren();
+ if(!sessionHistory.length){root.append(safeText("div","Nu există încă rezultate în această sesiune.","history-empty"));return;}
+ sessionHistory.forEach(entry=>{
+  const row=document.createElement("div");row.className="history-item";
+  row.append(safeText("div",entry.prompt));
+  const link=document.createElement("a");link.href=entry.url;link.target="_blank";link.rel="noreferrer";link.textContent=entry.filename;row.append(link);
+  root.append(row);
+ });
+}
+async function check(){
+ try{const r=await fetch("/api/status");const d=await r.json();$("dot").className="dot "+(d.connected?"ok":"");$("connection").textContent=d.connected?"ComfyUI conectat":"ComfyUI deconectat";$("gpu").textContent=d.connected?"Conectat la "+d.url+"\nGPU: "+(d.gpu.join(", ")||"detectat de ComfyUI"):"Pornește ComfyUI pe "+d.url+".";}
+ catch(e){$("connection").textContent="Studio offline";$("gpu").textContent="Nu pot contacta aplicația locală.";}
+}
+$("workflow").addEventListener("change",async e=>{
+ selectedWorkflow=e.target.files[0]||null;$("node").innerHTML="<option>Analizez workflow-ul…</option>";$("node").disabled=true;$("generate").disabled=true;if(!selectedWorkflow)return;
+ const fd=new FormData();fd.append("workflow_file",selectedWorkflow);
+ try{const r=await fetch("/api/inspect-workflow",{method:"POST",body:fd});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Workflow invalid");
+ $("node").replaceChildren();d.nodes.forEach((n,i)=>{const o=document.createElement("option");o.value=n.id;const title=n.title?" · "+n.title:"";o.textContent="Nod "+n.id+title+" — "+(n.text||"(gol)").replace(/\s+/g," ").slice(0,72);if(/positive/i.test(n.title||""))o.selected=true;$("node").append(o);});
+ $("node").disabled=false;$("generate").disabled=false;$("message").textContent="Workflow analizat. Verifică să fie selectat nodul de prompt pozitiv.";
+ }catch(err){$("node").innerHTML="<option>Workflow invalid</option>";$("message").textContent=err.message;}
+});
+$("generate").addEventListener("click",async()=>{
+ if(!selectedWorkflow)return;
+ const vals={width:Number($("width").value),height:Number($("height").value),frames:Number($("frames").value),steps:Number($("steps").value)};
+ if(!vals.width||!vals.height||!vals.frames||!vals.steps){$("message").textContent="Completează rezoluția, numărul de cadre și pașii.";return;}
+ const fd=new FormData();fd.append("workflow_file",selectedWorkflow);fd.append("prompt",$("prompt").value);fd.append("prompt_node_id",$("node").value);
+ Object.entries(vals).forEach(([k,v])=>fd.append(k,v));
+ $("generate").disabled=true;$("message").textContent="Trimit workflow-ul către ComfyUI…";$("progress").textContent="Generare trimisă…";$("outputs").replaceChildren(safeText("span","Se generează videoclipul…","muted"));
+ try{const r=await fetch("/api/generate",{method:"POST",body:fd});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Eroare la generare");activeJob=d.prompt_id;$("message").textContent=d.message+" ID: "+activeJob;poll();}
+ catch(err){$("message").textContent=err.message;$("generate").disabled=false;}
+});
+async function poll(){
+ if(!activeJob)return;
+ try{const r=await fetch("/api/job/"+activeJob);const d=await r.json();if(!r.ok)throw new Error(d.detail||"Eroare");
+ $("progress").textContent=d.done?"Generare finalizată.":"Generare în curs…";
+ if(d.done){renderOutputs(d.outputs||[]);(d.outputs||[]).forEach(item=>{sessionHistory.unshift({prompt:$("prompt").value||"Generare Wan 2.2",filename:item.filename,url:outputUrl(item)});});sessionHistory=sessionHistory.slice(0,10);renderHistory();$("message").textContent="Generare finalizată. Videoclipul este disponibil mai sus.";activeJob=null;$("generate").disabled=false;return;}
+ }catch(e){$("progress").textContent=e.message;activeJob=null;$("generate").disabled=false;return;}
+ setTimeout(poll,3000);
+}
 check();setInterval(check,10000);
-</script></body></html>
+</script>
+</body></html>
